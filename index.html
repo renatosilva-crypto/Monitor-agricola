@@ -1,0 +1,687 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-dark: #1a4a2e;
+    --green-mid: #2d7a4f;
+    --green-light: #4CAF7D;
+    --green-pale: #a8e6c3;
+    --amber: #f0a500;
+    --amber-pale: #fde9b0;
+    --blue-mid: #2a6aad;
+    --blue-pale: #cce0f7;
+    --red: #d44;
+    --bg: #f4f7f2;
+    --card: #ffffff;
+    --border: rgba(45,122,79,0.15);
+    --text: #1a3020;
+    --muted: #5a7060;
+  }
+
+  body { font-family: 'Space Grotesk', sans-serif; background: var(--bg); color: var(--text); }
+
+  .app { width: 100%; padding: 0; }
+
+  /* HEADER */
+  .header {
+    background: var(--green-dark);
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .logo-badge {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--green-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .header h1 { font-size: 15px; font-weight: 600; color: #fff; letter-spacing: 0.5px; }
+  .header-sub { font-size: 11px; color: var(--green-pale); margin-top: 1px; }
+  .status-live {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--green-pale);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .dot-live {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #4CAF7D;
+    animation: blink 1.4s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* TABS */
+  .tabs {
+    background: var(--green-dark);
+    padding: 0 20px;
+    display: flex; gap: 0; border-top: 1px solid rgba(255,255,255,.08);
+  }
+  .tab {
+    padding: 9px 16px; font-size: 12px; font-weight: 500;
+    color: rgba(255,255,255,.5); cursor: pointer;
+    border-bottom: 2px solid transparent; transition: all .2s;
+  }
+  .tab.active { color: #fff; border-bottom-color: var(--green-light); }
+  .tab:hover:not(.active) { color: rgba(255,255,255,.8); }
+
+  /* PANELS */
+  .panel { display: none; padding: 16px 20px; }
+  .panel.active { display: block; }
+
+  /* METRIC CARDS */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .metric-card {
+    background: var(--card); border-radius: 10px;
+    border: 0.5px solid var(--border);
+    padding: 12px 14px;
+  }
+  .metric-label { font-size: 11px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
+  .metric-value { font-size: 22px; font-weight: 600; color: var(--text); margin-top: 2px; }
+  .metric-unit { font-size: 12px; color: var(--muted); }
+  .metric-delta {
+    font-size: 11px; margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .delta-up { color: var(--green-mid); }
+  .delta-warn { color: var(--amber); }
+
+  /* CHART */
+  .chart-card {
+    background: var(--card); border-radius: 10px;
+    border: 0.5px solid var(--border); padding: 14px;
+    margin-bottom: 14px;
+  }
+  .chart-title {
+    font-size: 12px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .chart-legend { display: flex; gap: 14px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  canvas { width: 100% !important; }
+
+  /* ARCHITECTURE */
+  .arch-grid { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1fr; gap: 0; align-items: center; margin-bottom: 16px; }
+  .arch-node {
+    background: var(--card); border-radius: 12px;
+    border: 0.5px solid var(--border);
+    padding: 14px; text-align: center;
+  }
+  .arch-icon { font-size: 24px; margin-bottom: 6px; }
+  .arch-name { font-size: 12px; font-weight: 600; color: var(--text); }
+  .arch-desc { font-size: 10px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .arch-arrow { text-align: center; font-size: 18px; color: var(--green-light); }
+
+  .arch-flow-label {
+    font-size: 9px; color: var(--green-mid); font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    display: block; margin-top: 2px;
+  }
+
+  .sensor-detail {
+    background: var(--card); border-radius: 10px;
+    border: 0.5px solid var(--border);
+    padding: 14px; margin-bottom: 14px;
+  }
+  .sensor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .sensor-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .sensor-visual {
+    display: flex; gap: 12px; align-items: stretch;
+  }
+  .fruit-container {
+    position: relative; width: 100px; flex-shrink: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #f0f9f3; border-radius: 10px; padding: 10px;
+    border: 1px dashed var(--green-pale);
+  }
+  .fruit-svg { width: 64px; height: 64px; }
+  .fruit-label { font-size: 9px; color: var(--green-mid); font-weight: 600; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+
+  .sensor-readings { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .reading-row {
+    background: #f7faf7; border-radius: 8px; padding: 8px 10px;
+    border: 0.5px solid var(--border);
+  }
+  .reading-name { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+  .reading-val { font-size: 18px; font-weight: 600; color: var(--text); font-family: 'JetBrains Mono', monospace; }
+  .reading-bar { height: 3px; border-radius: 2px; background: var(--border); margin-top: 5px; overflow: hidden; }
+  .reading-fill { height: 100%; border-radius: 2px; transition: width .4s ease; }
+
+  /* DATA TABLE */
+  .table-card { background: var(--card); border-radius: 10px; border: 0.5px solid var(--border); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  thead { background: #f0f5ee; }
+  th { padding: 9px 12px; text-align: left; font-weight: 600; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+  td { padding: 8px 12px; border-top: 0.5px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  tr:hover td { background: #f7faf6; }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 4px;
+    font-size: 10px; font-weight: 600; font-family: 'Space Grotesk', sans-serif;
+  }
+  .badge-ok { background: #d4f0e0; color: #1a5e3a; }
+  .badge-warn { background: var(--amber-pale); color: #7a5200; }
+  .badge-high { background: #fdd; color: #8b2020; }
+
+  .controls-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .ctrl-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+  select {
+    font-size: 12px; padding: 6px 10px; border-radius: 6px;
+    border: 0.5px solid var(--border); background: var(--card);
+    color: var(--text); cursor: pointer;
+  }
+  .btn-run {
+    padding: 7px 14px; border-radius: 7px; font-size: 12px; font-weight: 600;
+    background: var(--green-mid); color: #fff; border: none; cursor: pointer;
+    transition: background .2s;
+  }
+  .btn-run:hover { background: var(--green-dark); }
+
+  .compensation-note {
+    background: linear-gradient(135deg, #e8f5ee, #f0f9f4);
+    border: 0.5px solid var(--green-pale); border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 14px;
+    font-size: 12px; color: var(--green-dark); line-height: 1.6;
+  }
+  .compensation-note strong { color: var(--green-dark); font-weight: 600; }
+
+  .progress-ring { transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: var(--border); stroke-width: 5; }
+  .ring-fill { fill: none; stroke: var(--green-light); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+
+  @media (max-width: 560px) {
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .arch-grid { grid-template-columns: 1fr; }
+    .arch-arrow { transform: rotate(90deg); }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="app">
+  <div class="header">
+    <div class="header-left">
+      <div class="logo-badge">🌱</div>
+      <div>
+        <div class="header h1" style="font-size:15px;font-weight:600;color:#fff">Plant-Wear · Monitor Agrícola</div>
+        <div style="font-size:11px;color:#a8e6c3;margin-top:1px">Dispositivo vestível em melão · Campo aberto · 24h</div>
+      </div>
+    </div>
+    <div class="status-live"><div class="dot-live"></div>AO VIVO</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('dashboard')">Dashboard</div>
+    <div class="tab" onclick="showTab('arquitetura')">Arquitetura</div>
+    <div class="tab" onclick="showTab('dados')">Dados brutos</div>
+    <div class="tab" onclick="showTab('sensor')">Vestível</div>
+  </div>
+
+  <!-- DASHBOARD TAB -->
+  <div id="tab-dashboard" class="panel active">
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-label">Crescimento acumulado</div>
+        <div class="metric-value" id="m-grow">—</div>
+        <div class="metric-unit">mm</div>
+        <div class="metric-delta delta-up" id="m-grow-d">+0.08 mm/h</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Temperatura atual</div>
+        <div class="metric-value" id="m-temp">—</div>
+        <div class="metric-unit">°C</div>
+        <div class="metric-delta delta-warn" id="m-temp-d">variação diurna</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Umidade relativa</div>
+        <div class="metric-value" id="m-rh">—</div>
+        <div class="metric-unit">%</div>
+        <div class="metric-delta delta-up" id="m-rh-d">RH estável</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Ruído compensado</div>
+        <div class="metric-value" id="m-noise">—</div>
+        <div class="metric-unit">mm estimado</div>
+        <div class="metric-delta" id="m-noise-d" style="color:var(--muted)">algoritmo ativo</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">
+        Crescimento × Leitura bruta × Compensado (24h)
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#2d7a4f"></div>Real acumulado</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#f0a500"></div>Leitura bruta</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#2a6aad"></div>Compensado</div>
+        </div>
+      </div>
+      <div style="position:relative;height:200px"><canvas id="growthChart"></canvas></div>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-card" style="margin-bottom:0">
+        <div class="chart-title">Temperatura (°C)</div>
+        <div style="position:relative;height:130px"><canvas id="tempChart"></canvas></div>
+      </div>
+      <div class="chart-card" style="margin-bottom:0">
+        <div class="chart-title">Umidade relativa (%)</div>
+        <div style="position:relative;height:130px"><canvas id="rhChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARQUITETURA TAB -->
+  <div id="tab-arquitetura" class="panel">
+    <div class="compensation-note">
+      <strong>Fluxo Campo → Nuvem:</strong> O vestível captura deformação mecânica do fruto, compensa ruído de T/RH localmente (Edge), transmite dado limpo via LoRa/BLE → Gateway IoT → Servidor Fog → Nuvem para analytics e dashboard.
+    </div>
+
+    <div class="arch-grid">
+      <div class="arch-node" style="border-color:var(--green-pale);background:#f0faf5">
+        <div class="arch-icon">🍈</div>
+        <div class="arch-name">Vestível no fruto</div>
+        <div class="arch-desc">Strain sensor + MCU + T/RH<br>Algoritmo compensação local</div>
+        <div style="margin-top:8px">
+          <span class="badge badge-ok">EDGE</span>
+        </div>
+      </div>
+      <div class="arch-arrow">
+        <div>→</div>
+        <span class="arch-flow-label">LoRa/BLE</span>
+      </div>
+      <div class="arch-node">
+        <div class="arch-icon">📡</div>
+        <div class="arch-name">Gateway IoT</div>
+        <div class="arch-desc">Agregação de múltiplos sensores<br>Roteamento MQTT/HTTP</div>
+        <div style="margin-top:8px">
+          <span class="badge badge-warn">FOG</span>
+        </div>
+      </div>
+      <div class="arch-arrow">
+        <div>→</div>
+        <span class="arch-flow-label">4G/WiFi</span>
+      </div>
+      <div class="arch-node" style="border-color:#cce0f7;background:#f0f6ff">
+        <div class="arch-icon">☁️</div>
+        <div class="arch-name">Nuvem + Dashboard</div>
+        <div class="arch-desc">Analytics, ML/TinyML<br>Alertas e histórico</div>
+        <div style="margin-top:8px">
+          <span class="badge" style="background:#d0e8ff;color:#0a3d7a">CLOUD</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:14px">
+      <div class="chart-title">Fluxo de dados — camadas do sistema</div>
+      <svg width="100%" viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" style="display:block">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- Layer 1: Sensor -->
+        <rect x="20" y="20" width="160" height="200" rx="12" fill="#f0faf5" stroke="#a8e6c3" stroke-width="0.5"/>
+        <text x="100" y="44" text-anchor="middle" font-size="11" font-weight="600" fill="#1a4a2e" font-family="Space Grotesk, sans-serif">CAMADA EDGE</text>
+        <rect x="35" y="55" width="130" height="38" rx="7" fill="#fff" stroke="#c4e8d0" stroke-width="0.5"/>
+        <text x="100" y="69" text-anchor="middle" font-size="10" fill="#1a4a2e" font-family="Space Grotesk, sans-serif">Strain sensor</text>
+        <text x="100" y="83" text-anchor="middle" font-size="9" fill="#5a7060" font-family="Space Grotesk, sans-serif">Deformação mecânica</text>
+        <rect x="35" y="103" width="130" height="38" rx="7" fill="#fff" stroke="#c4e8d0" stroke-width="0.5"/>
+        <text x="100" y="117" text-anchor="middle" font-size="10" fill="#1a4a2e" font-family="Space Grotesk, sans-serif">T/RH sensor</text>
+        <text x="100" y="131" text-anchor="middle" font-size="9" fill="#5a7060" font-family="Space Grotesk, sans-serif">Compensação ambiental</text>
+        <rect x="35" y="151" width="130" height="38" rx="7" fill="#d4f0e0" stroke="#4CAF7D" stroke-width="0.5"/>
+        <text x="100" y="165" text-anchor="middle" font-size="10" font-weight="600" fill="#1a4a2e" font-family="Space Grotesk, sans-serif">MCU + Algoritmo</text>
+        <text x="100" y="179" text-anchor="middle" font-size="9" fill="#1a5e3a" font-family="Space Grotesk, sans-serif">Filtragem local</text>
+
+        <!-- Layer 2: Gateway -->
+        <rect x="220" y="50" width="160" height="140" rx="12" fill="#fffdf0" stroke="#fde9b0" stroke-width="0.5"/>
+        <text x="300" y="74" text-anchor="middle" font-size="11" font-weight="600" fill="#7a5200" font-family="Space Grotesk, sans-serif">CAMADA FOG</text>
+        <rect x="235" y="85" width="130" height="38" rx="7" fill="#fff" stroke="#fde9b0" stroke-width="0.5"/>
+        <text x="300" y="99" text-anchor="middle" font-size="10" fill="#5a4010" font-family="Space Grotesk, sans-serif">Gateway IoT</text>
+        <text x="300" y="113" text-anchor="middle" font-size="9" fill="#7a5200" font-family="Space Grotesk, sans-serif">MQTT broker</text>
+        <rect x="235" y="133" width="130" height="38" rx="7" fill="#fde9b0" stroke="#f0a500" stroke-width="0.5"/>
+        <text x="300" y="147" text-anchor="middle" font-size="10" font-weight="600" fill="#7a5200" font-family="Space Grotesk, sans-serif">Fog processing</text>
+        <text x="300" y="161" text-anchor="middle" font-size="9" fill="#7a5200" font-family="Space Grotesk, sans-serif">Pré-análise dados</text>
+
+        <!-- Layer 3: Cloud -->
+        <rect x="420" y="20" width="200" height="200" rx="12" fill="#f0f6ff" stroke="#b5d4f4" stroke-width="0.5"/>
+        <text x="520" y="44" text-anchor="middle" font-size="11" font-weight="600" fill="#0c447c" font-family="Space Grotesk, sans-serif">CAMADA NUVEM</text>
+        <rect x="435" y="55" width="170" height="32" rx="7" fill="#fff" stroke="#b5d4f4" stroke-width="0.5"/>
+        <text x="520" y="75" text-anchor="middle" font-size="10" fill="#0c447c" font-family="Space Grotesk, sans-serif">Armazenamento · Time-series DB</text>
+        <rect x="435" y="97" width="170" height="32" rx="7" fill="#fff" stroke="#b5d4f4" stroke-width="0.5"/>
+        <text x="520" y="117" text-anchor="middle" font-size="10" fill="#0c447c" font-family="Space Grotesk, sans-serif">ML/TinyML · Modelos preditivos</text>
+        <rect x="435" y="139" width="170" height="32" rx="7" fill="#fff" stroke="#b5d4f4" stroke-width="0.5"/>
+        <text x="520" y="159" text-anchor="middle" font-size="10" fill="#0c447c" font-family="Space Grotesk, sans-serif">Dashboard · Alertas · API</text>
+        <rect x="435" y="181" width="170" height="32" rx="7" fill="#d0e8ff" stroke="#378add" stroke-width="0.5"/>
+        <text x="520" y="201" text-anchor="middle" font-size="10" font-weight="600" fill="#0c447c" font-family="Space Grotesk, sans-serif">Recomendações agronômicas</text>
+
+        <!-- Arrows -->
+        <line x1="180" y1="120" x2="218" y2="120" stroke="#4CAF7D" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <text x="199" y="113" text-anchor="middle" font-size="9" fill="#2d7a4f" font-family="Space Grotesk, sans-serif">LoRa</text>
+        <line x1="380" y1="120" x2="418" y2="120" stroke="#f0a500" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <text x="399" y="113" text-anchor="middle" font-size="9" fill="#7a5200" font-family="Space Grotesk, sans-serif">4G/WiFi</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- DADOS TAB -->
+  <div id="tab-dados" class="panel">
+    <div class="controls-row">
+      <span class="ctrl-label">Filtrar horário:</span>
+      <select id="hora-filter" onchange="renderTable()">
+        <option value="all">Todas as 24h</option>
+        <option value="night">Noturno (0–9h)</option>
+        <option value="solar">Solar intenso (10–16h)</option>
+        <option value="eve">Tarde/noite (17–24h)</option>
+      </select>
+      <button class="btn-run" onclick="rerunSim()">↺ Nova simulação</button>
+    </div>
+    <div class="table-card">
+      <table id="data-table">
+        <thead>
+          <tr>
+            <th>Hora</th>
+            <th>Temp (°C)</th>
+            <th>RH (%)</th>
+            <th>Leit. bruta (mm)</th>
+            <th>Ruído est. (mm)</th>
+            <th>Compensado (mm)</th>
+            <th>Acumulado (mm)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SENSOR TAB -->
+  <div id="tab-sensor" class="panel">
+    <div class="sensor-detail">
+      <div class="sensor-header">
+        <div class="sensor-title">Vestível em operação — melão (hora: <span id="live-hour">--</span>h)</div>
+        <div class="status-live"><div class="dot-live"></div>transmitindo</div>
+      </div>
+      <div class="sensor-visual">
+        <div class="fruit-container">
+          <svg class="fruit-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <!-- melão corpo -->
+            <ellipse cx="32" cy="36" rx="26" ry="22" fill="#8dc63f" opacity="0.9"/>
+            <ellipse cx="32" cy="36" rx="22" ry="18" fill="#a8d84a" opacity="0.7"/>
+            <!-- sulcos -->
+            <path d="M32 14 Q20 24 20 36 Q20 48 32 58" fill="none" stroke="#6aaa2a" stroke-width="1" opacity="0.6"/>
+            <path d="M32 14 Q44 24 44 36 Q44 48 32 58" fill="none" stroke="#6aaa2a" stroke-width="1" opacity="0.6"/>
+            <path d="M8 30 Q18 24 32 22 Q46 24 56 30" fill="none" stroke="#6aaa2a" stroke-width="1" opacity="0.4"/>
+            <!-- cabo -->
+            <path d="M32 14 Q36 8 34 4" fill="none" stroke="#5a8c25" stroke-width="2" stroke-linecap="round"/>
+            <!-- sensor vestível (circuito) -->
+            <rect x="22" y="28" width="20" height="14" rx="3" fill="rgba(0,0,0,0.7)" stroke="#4CAF7D" stroke-width="1"/>
+            <rect x="24" y="30" width="5" height="3" rx="1" fill="#4CAF7D" opacity="0.8"/>
+            <rect x="31" y="30" width="5" height="3" rx="1" fill="#f0a500" opacity="0.8"/>
+            <rect x="24" y="35" width="12" height="1.5" rx="0.5" fill="#666"/>
+            <rect x="24" y="37" width="8" height="1.5" rx="0.5" fill="#666"/>
+            <!-- antena -->
+            <path d="M38 28 L40 22 L44 20" fill="none" stroke="#4CAF7D" stroke-width="1" stroke-linecap="round"/>
+            <circle cx="44" cy="20" r="2" fill="#4CAF7D" opacity="0.8"/>
+            <circle cx="44" cy="20" r="4" fill="none" stroke="#4CAF7D" stroke-width="0.5" opacity="0.4">
+              <animate attributeName="r" from="3" to="8" dur="1.5s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" from="0.5" to="0" dur="1.5s" repeatCount="indefinite"/>
+            </circle>
+          </svg>
+          <div class="fruit-label">Melão + Vestível</div>
+        </div>
+        <div class="sensor-readings">
+          <div class="reading-row">
+            <div class="reading-name">Temperatura</div>
+            <div class="reading-val" id="s-temp">--°C</div>
+            <div class="reading-bar"><div class="reading-fill" id="s-temp-bar" style="background:#f0a500;width:50%"></div></div>
+          </div>
+          <div class="reading-row">
+            <div class="reading-name">Umidade RH</div>
+            <div class="reading-val" id="s-rh">--%</div>
+            <div class="reading-bar"><div class="reading-fill" id="s-rh-bar" style="background:#2a6aad;width:60%"></div></div>
+          </div>
+          <div class="reading-row">
+            <div class="reading-name">Leitura bruta</div>
+            <div class="reading-val" id="s-raw">-- mm</div>
+            <div class="reading-bar"><div class="reading-fill" id="s-raw-bar" style="background:#f0a500;width:40%"></div></div>
+          </div>
+          <div class="reading-row">
+            <div class="reading-name">Compensado</div>
+            <div class="reading-val" id="s-comp">-- mm</div>
+            <div class="reading-bar"><div class="reading-fill" id="s-comp-bar" style="background:#2d7a4f;width:40%"></div></div>
+          </div>
+          <div class="reading-row">
+            <div class="reading-name">Acumulado real</div>
+            <div class="reading-val" id="s-accum">-- mm</div>
+            <div class="reading-bar"><div class="reading-fill" id="s-accum-bar" style="background:#4CAF7D;width:40%"></div></div>
+          </div>
+          <div class="reading-row">
+            <div class="reading-name">Ruído estimado</div>
+            <div class="reading-val" id="s-noise">-- mm</div>
+            <div class="reading-bar"><div class="reading-fill" id="s-noise-bar" style="background:#d44;width:20%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="compensation-note">
+      <strong>Algoritmo de compensação Edge:</strong> O MCU embutido no vestível estima o ruído ambiental como
+      <code style="background:#d4f0e0;padding:1px 5px;border-radius:3px;font-size:11px">ruído = (T − 25) × 0.05 + (RH − 60) × 0.10</code>
+      e subtrai da leitura bruta do strain sensor. Isso isola o crescimento real do fruto, independentemente das condições climáticas.
+      Durante exposição solar (10h–16h), ruído adicional de radiação é introduzido — mostrando a necessidade de algoritmos ML mais avançados (TinyML).
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Desvio residual por hora (bruto − compensado − real)</div>
+      <div style="position:relative;height:140px"><canvas id="deviationChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const FATOR_T = 0.05;
+const FATOR_RH = 0.10;
+const CRESCIMENTO_BASE = 0.08;
+
+let simData = [];
+let charts = {};
+
+function rand(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+function simular() {
+  simData = [];
+  let acumulado = 0;
+  for (let hora = 1; hora <= 24; hora++) {
+    const crescReal = CRESCIMENTO_BASE + rand(0, 0.02);
+    acumulado += crescReal;
+    const temp = 20 + 15 * Math.sin(Math.PI * hora / 24);
+    const rh = 75 - 20 * Math.sin(Math.PI * (hora + 12) / 24);
+    const ruidoSolar = (hora >= 10 && hora <= 16) ? rand(0, 0.5) : rand(0, 0.1);
+    const ruidoT = (temp - 25) * FATOR_T;
+    const ruidoRH = (rh - 60) * FATOR_RH;
+    const ruidoTotal = ruidoT + ruidoRH + ruidoSolar;
+    const leituraBruta = acumulado + ruidoTotal;
+    const compensT = (temp - 25) * FATOR_T;
+    const compensRH = (rh - 60) * FATOR_RH;
+    const ruidoEstimado = compensT + compensRH;
+    const leituraCompensada = leituraBruta - ruidoEstimado;
+
+    simData.push({
+      hora, temp: +temp.toFixed(2), rh: +rh.toFixed(2),
+      bruta: +leituraBruta.toFixed(3),
+      ruidoEst: +ruidoEstimado.toFixed(3),
+      compensada: +leituraCompensada.toFixed(3),
+      acumulado: +acumulado.toFixed(3),
+      ruidoReal: +ruidoTotal.toFixed(3),
+      solar: hora >= 10 && hora <= 16
+    });
+  }
+}
+
+function getStatus(d) {
+  if (d.solar) return '<span class="badge badge-warn">☀ Solar</span>';
+  if (Math.abs(d.bruta - d.acumulado) > 0.3) return '<span class="badge badge-high">⚠ Alto ruído</span>';
+  return '<span class="badge badge-ok">✓ Normal</span>';
+}
+
+function renderTable() {
+  const filter = document.getElementById('hora-filter').value;
+  let rows = simData;
+  if (filter === 'night') rows = simData.filter(d => d.hora <= 9);
+  else if (filter === 'solar') rows = simData.filter(d => d.hora >= 10 && d.hora <= 16);
+  else if (filter === 'eve') rows = simData.filter(d => d.hora >= 17);
+
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = rows.map(d => `
+    <tr>
+      <td>${d.hora}h</td>
+      <td>${d.temp.toFixed(1)}</td>
+      <td>${d.rh.toFixed(1)}</td>
+      <td>${d.bruta.toFixed(3)}</td>
+      <td>${d.ruidoEst.toFixed(3)}</td>
+      <td>${d.compensada.toFixed(3)}</td>
+      <td>${d.acumulado.toFixed(3)}</td>
+      <td>${getStatus(d)}</td>
+    </tr>
+  `).join('');
+}
+
+function updateMetrics(last) {
+  document.getElementById('m-grow').textContent = last.acumulado.toFixed(2);
+  document.getElementById('m-temp').textContent = last.temp.toFixed(1);
+  document.getElementById('m-rh').textContent = last.rh.toFixed(1);
+  document.getElementById('m-noise').textContent = last.ruidoEst.toFixed(3);
+  document.getElementById('m-grow-d').textContent = `+${CRESCIMENTO_BASE} mm/h base`;
+  document.getElementById('m-temp-d').textContent = last.solar ? '⚠ exposição solar' : 'temperatura ok';
+  document.getElementById('m-rh-d').textContent = last.rh > 80 ? 'RH elevado' : 'RH normal';
+}
+
+function buildCharts() {
+  const labels = simData.map(d => d.hora + 'h');
+  const solar = simData.map(d => d.solar);
+
+  const commonOpts = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { font: { size: 10 }, color: '#5a7060' } },
+      y: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { font: { size: 10 }, color: '#5a7060' } }
+    },
+    animation: { duration: 600 }
+  };
+
+  if (charts.growth) charts.growth.destroy();
+  charts.growth = new Chart(document.getElementById('growthChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Acumulado real', data: simData.map(d => d.acumulado), borderColor: '#2d7a4f', backgroundColor: 'rgba(45,122,79,0.08)', tension: 0.3, borderWidth: 2, pointRadius: 2 },
+        { label: 'Leitura bruta', data: simData.map(d => d.bruta), borderColor: '#f0a500', backgroundColor: 'rgba(240,165,0,0.07)', tension: 0.3, borderWidth: 1.5, pointRadius: 2, borderDash: [4,2] },
+        { label: 'Compensado', data: simData.map(d => d.compensada), borderColor: '#2a6aad', backgroundColor: 'rgba(42,106,173,0.07)', tension: 0.3, borderWidth: 1.5, pointRadius: 2 }
+      ]
+    },
+    options: { ...commonOpts }
+  });
+
+  if (charts.temp) charts.temp.destroy();
+  charts.temp = new Chart(document.getElementById('tempChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{ data: simData.map(d => d.temp), borderColor: '#f0a500', backgroundColor: 'rgba(240,165,0,0.08)', tension: 0.4, borderWidth: 1.5, pointRadius: 1.5 }]
+    },
+    options: { ...commonOpts, scales: { ...commonOpts.scales, y: { ...commonOpts.scales.y, min: 15, max: 40 } } }
+  });
+
+  if (charts.rh) charts.rh.destroy();
+  charts.rh = new Chart(document.getElementById('rhChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{ data: simData.map(d => d.rh), borderColor: '#2a6aad', backgroundColor: 'rgba(42,106,173,0.08)', tension: 0.4, borderWidth: 1.5, pointRadius: 1.5 }]
+    },
+    options: { ...commonOpts, scales: { ...commonOpts.scales, y: { ...commonOpts.scales.y, min: 40, max: 100 } } }
+  });
+
+  if (charts.dev) charts.dev.destroy();
+  charts.dev = new Chart(document.getElementById('deviationChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Bruto−Real', data: simData.map(d => +(d.bruta - d.acumulado).toFixed(3)), backgroundColor: simData.map(d => d.solar ? '#f0a500' : 'rgba(42,106,173,0.5)'), borderRadius: 3 }
+      ]
+    },
+    options: {
+      ...commonOpts,
+      plugins: { legend: { display: false } },
+      scales: { ...commonOpts.scales, y: { ...commonOpts.scales.y, title: { display: true, text: 'desvio (mm)', font: { size: 10 }, color: '#5a7060' } } }
+    }
+  });
+}
+
+function updateSensorPanel(idx) {
+  const d = simData[idx];
+  if (!d) return;
+  document.getElementById('live-hour').textContent = d.hora;
+  document.getElementById('s-temp').textContent = d.temp.toFixed(1) + '°C';
+  document.getElementById('s-rh').textContent = d.rh.toFixed(1) + '%';
+  document.getElementById('s-raw').textContent = d.bruta.toFixed(3) + ' mm';
+  document.getElementById('s-comp').textContent = d.compensada.toFixed(3) + ' mm';
+  document.getElementById('s-accum').textContent = d.acumulado.toFixed(3) + ' mm';
+  document.getElementById('s-noise').textContent = d.ruidoReal.toFixed(3) + ' mm';
+
+  const maxAccum = simData[simData.length - 1].acumulado;
+  document.getElementById('s-temp-bar').style.width = ((d.temp / 40) * 100) + '%';
+  document.getElementById('s-rh-bar').style.width = d.rh + '%';
+  document.getElementById('s-raw-bar').style.width = ((d.bruta / maxAccum) * 80) + '%';
+  document.getElementById('s-comp-bar').style.width = ((d.compensada / maxAccum) * 80) + '%';
+  document.getElementById('s-accum-bar').style.width = ((d.acumulado / maxAccum) * 80) + '%';
+  document.getElementById('s-noise-bar').style.width = Math.min(100, Math.abs(d.ruidoReal) * 100) + '%';
+}
+
+let liveIdx = 0;
+function startLive() {
+  liveIdx = 0;
+  setInterval(() => {
+    if (liveIdx < simData.length) {
+      updateSensorPanel(liveIdx);
+      liveIdx++;
+    } else {
+      liveIdx = 0;
+    }
+  }, 800);
+}
+
+function rerunSim() {
+  simular();
+  updateMetrics(simData[simData.length - 1]);
+  buildCharts();
+  renderTable();
+}
+
+function showTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+simular();
+updateMetrics(simData[simData.length - 1]);
+renderTable();
+setTimeout(() => {
+  buildCharts();
+  startLive();
+}, 200);
+</script>
